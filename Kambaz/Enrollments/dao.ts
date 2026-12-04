@@ -14,5 +14,14 @@ export default function EnrollmentsDao(db) {
       (e) => !(e.user === userId && e.course === courseId),
     );
   }
-  return { findAllEnrollments, enrollUserInCourse, unenrollUserFromCourse };
+  // When a course is deleted, drop every enrollment that pointed at it
+  function unenrollAllUsersFromCourse(courseId) {
+    db.enrollments = db.enrollments.filter((e) => e.course !== courseId);
+  }
+  return {
+    findAllEnrollments,
+    enrollUserInCourse,
+    unenrollUserFromCourse,
+    unenrollAllUsersFromCourse,
+  };
 }
