@@ -8,6 +8,17 @@ export default function UsersDao() {
   const findUserByUsername = (username) => model.findOne({ username: username });
   const findUserByCredentials = (username, password) =>
     model.findOne({ username, password });
+  // A predicate object: only users whose role matches are returned
+  const findUsersByRole = (role) => model.find({ role });
+  // Case-insensitive partial match on first OR last name ("thor" finds "Thor")
+  const findUsersByPartialName = (partialName) => {
+    // Escape characters like ( or * so typed text is matched literally, not as a pattern
+    const escaped = String(partialName).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+    return model.find({
+      $or: [{ firstName: { $regex: regex } }, { lastName: { $regex: regex } }],
+    });
+  };
   const updateUser = (userId, user) => {
     // MongoDB refuses an update that touches _id, so leave it out of $set
     const { _id, ...updates } = user;
@@ -24,6 +35,8 @@ export default function UsersDao() {
     findUserById,
     findUserByUsername,
     findUserByCredentials,
+    findUsersByRole,
+    findUsersByPartialName,
     updateUser,
     deleteUser,
   };
