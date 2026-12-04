@@ -6,7 +6,6 @@ import mongoose from "mongoose";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
 import Lab6 from "./Lab6/index";
-import db from "./Kambaz/Database";
 import UserRoutes from "./Kambaz/Users/routes";
 import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
@@ -45,11 +44,12 @@ if (process.env.SERVER_ENV !== "development") {
 app.use(session(sessionOptions));
 // Parse JSON request bodies into req.body
 app.use(express.json());
+// Every Kambaz route now reads and writes MongoDB, so none of them take a db argument
 UserRoutes(app);
-CourseRoutes(app, db);
+CourseRoutes(app);
 ModuleRoutes(app);
-AssignmentRoutes(app, db);
-EnrollmentRoutes(app, db);
+AssignmentRoutes(app);
+EnrollmentRoutes(app);
 Lab5(app);
 Lab6(app);
 Hello(app);
