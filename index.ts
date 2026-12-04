@@ -2,14 +2,25 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import session from "express-session";
+import mongoose from "mongoose";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
+import Lab6 from "./Lab6/index";
 import db from "./Kambaz/Database";
 import UserRoutes from "./Kambaz/Users/routes";
 import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
+// Local MongoDB in development; Render sets this to the Atlas URI
+const CONNECTION_STRING =
+  process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/kambaz";
+// If the database is down, log it and keep serving, so /lab6/status can report mongo: false.
+// Mongoose queues queries until the connection is open, so routes can run right away.
+mongoose
+  .connect(CONNECTION_STRING)
+  .then(() => console.log(`MongoDB connected: ${mongoose.connection.name}`))
+  .catch((error) => console.error("MongoDB connection failed:", error.message));
 const app = express();
 // Cookies need credentials: true and one exact origin (the * wildcard is rejected)
 app.use(
@@ -34,12 +45,13 @@ if (process.env.SERVER_ENV !== "development") {
 app.use(session(sessionOptions));
 // Parse JSON request bodies into req.body
 app.use(express.json());
-UserRoutes(app, db);
+UserRoutes(app);
 CourseRoutes(app, db);
 ModuleRoutes(app, db);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app, db);
 Lab5(app);
+Lab6(app);
 Hello(app);
 // Render sets PORT; locally we fall back to 4000
 app.listen(process.env.PORT || 4000);
